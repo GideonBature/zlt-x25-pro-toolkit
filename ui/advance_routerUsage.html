@@ -6,17 +6,21 @@
   #child_container { color: #303133; }
   .ru-wrap { max-width: 920px; padding: 4px 0 18px 0; font-size: 13px; }
   .ru-title { font-size: 22px; font-weight: 600; margin-bottom: 3px; }
-  .ru-sub { color: #909399; margin-bottom: 18px; }
+  .ru-sub { color: #909399; margin-bottom: 6px; }
+  .ru-hint { color: #909399; font-size: 12px; margin-bottom: 14px; }
   .ru-cards { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
-  .ru-card { flex: 1 1 150px; background: #f2f6fc; border: 1px solid #e4ecf7; border-radius: 10px; padding: 14px 16px; }
+  .ru-card { flex: 1 1 150px; background: #f2f6fc; border: 1px solid #e4ecf7; border-radius: 10px; padding: 14px 16px; cursor: pointer; transition: border-color .15s, box-shadow .15s, background .15s; }
+  .ru-card:hover { border-color: #c6e2ff; background: #f5f9ff; }
+  .ru-card.active { border-color: #409eff; background: #eef6ff; box-shadow: 0 0 0 2px rgba(64, 158, 255, .15); }
   .ru-card-k { color: #606266; font-size: 12px; margin-bottom: 4px; }
   .ru-card-v { font-size: 25px; font-weight: 600; line-height: 1.25; color: #303133; }
   .ru-card-s { color: #909399; font-size: 11px; margin-top: 4px; }
-  .ru-panel { border: 1px solid #e4e7ed; border-radius: 10px; padding: 14px 16px 8px 16px; background: #fff; }
+  .ru-panel { border: 1px solid #e4e7ed; border-radius: 10px; padding: 14px 16px 12px 16px; background: #fff; }
   .ru-panel-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
   .ru-panel-title { font-size: 14px; font-weight: 600; }
-  .ru-chip { color: #909399; font-size: 12px; }
-  .ru-chart { width: 100%; height: 310px; }
+  .ru-chip { color: #909399; font-size: 12px; margin-left: auto; margin-right: 16px; }
+  .ru-chart { width: 100%; height: 330px; }
+  .ru-subnote { color: #909399; font-size: 12px; margin-top: 0; line-height: 1.6; }
   .ru-foot { color: #909399; font-size: 12px; line-height: 1.7; margin-top: 10px; }
   .ru-foot b { color: #606266; font-weight: 600; }
   .ru-state { padding: 35px 0; color: #909399; }
@@ -28,6 +32,7 @@
   <div class="ru-wrap">
     <div class="ru-title">Router Usage</div>
     <div class="ru-sub">Internet data used by all devices connected to this router.</div>
+    <div class="ru-hint">Click a card to change the chart: Today → hours, This week → days, This month → days, This year → months.</div>
 
     <div v-if="loading" class="ru-state">Reading router counters…</div>
     <div v-if="error" class="ru-state ru-error">
@@ -36,22 +41,22 @@
 
     <template v-if="ready">
       <div class="ru-cards">
-        <div class="ru-card">
+        <div class="ru-card" :class="{ active: mode === 'today' }" @click="selectMode('today')">
           <div class="ru-card-k">Today</div>
           <div class="ru-card-v">{{ metrics.today }}</div>
           <div class="ru-card-s">router-wide · all devices</div>
         </div>
-        <div class="ru-card">
+        <div class="ru-card" :class="{ active: mode === 'week' }" @click="selectMode('week')">
           <div class="ru-card-k">This week</div>
           <div class="ru-card-v">{{ metrics.week }}</div>
           <div class="ru-card-s">Monday to today</div>
         </div>
-        <div class="ru-card">
+        <div class="ru-card" :class="{ active: mode === 'month' }" @click="selectMode('month')">
           <div class="ru-card-k">This month</div>
           <div class="ru-card-v">{{ metrics.month }}</div>
           <div class="ru-card-s">{{ monthName }} · billing total</div>
         </div>
-        <div class="ru-card">
+        <div class="ru-card" :class="{ active: mode === 'year' }" @click="selectMode('year')">
           <div class="ru-card-k">This year</div>
           <div class="ru-card-v">{{ metrics.year }}</div>
           <div class="ru-card-s">router’s stored monthly totals</div>
@@ -60,11 +65,12 @@
 
       <div class="ru-panel">
         <div class="ru-panel-h">
-          <span class="ru-panel-title">Daily traffic · {{ monthName }}</span>
+          <span class="ru-panel-title">{{ chartTitle }}</span>
           <span class="ru-chip">GB · router-wide</span>
           <button class="ru-refresh" @click="load">Refresh</button>
         </div>
         <div id="ruUsageChart" class="ru-chart"></div>
+        <div class="ru-subnote" v-if="chartSubnote">{{ chartSubnote }}</div>
       </div>
 
       <div class="ru-foot">
@@ -72,6 +78,7 @@
         These counters come from the router itself and cover all connected devices — no computer
         app needs to be running. Daily history is kept in the router’s own flow records
         (previous month + this month); the yearly figure is the sum of its stored monthly totals.
+        Hourly data is recorded by the router’s vnstat collector on its WAN interface (ccmni2).
         <span v-if="dataUpdated">· Data file updated {{ dataUpdated }}.</span>
       </div>
     </template>

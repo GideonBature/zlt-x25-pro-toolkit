@@ -52,8 +52,13 @@ See main README §7 (cleanup) and §8 (verification).
    `SYS_LOCK_PHONE_IMSI=""`, `SYS_LOCK_SIM_SW=0`,
    `SYS_UNLOCK_SIM_CODE_ENABLE=0`, `SYS_CFG_VER="X25PRO Unlocked"`; then `mdlcfg -c`.
 5. Sets `/tzwww/copyright` to `{"copyright":"2002-2027"}`.
-6. Builds the persistent copy `/data/local/imei_ui/root/...`, the `boot.sh`,
-   and the `rc.local` hook, then the 6-entry `/data/local/imei_ui/sysupgrade.tgz`
+6. Configures the router's existing `vnstat` for hourly WAN traffic (detects the
+   default-route interface, usually `ccmni2`), sets its database to
+   `/data/local/vnstat`, and adds a one-minute `vnstat -u` loop to `boot.sh`.
+   This powers Router Usage → Today → Hours. Hourly history starts when the
+   installer runs.
+7. Builds the persistent copy `/data/local/imei_ui/root/...`, the `boot.sh`,
+   and the `rc.local` hook, then the `/data/local/imei_ui/sysupgrade.tgz`
    and copies it to `/data/sysupgrade.tgz`; `sync`.
 
 It **never writes an IMEI**: no `AT+EGMR`, no `/productinfo/imei`, no serial/MAC/NV

@@ -897,6 +897,8 @@ After a reboot the same must still be true (we verified: config version
 
 ![Router Usage tab](ui/router_usage_preview.png)
 
+![Router Usage — Today hour view](ui/router_usage_today_preview.png)
+
 The installer adds a second tab, **Router Usage**, to Device Settings →
 Advanced Settings. It does not modify flow counters and needs no root at page
 view time.
@@ -906,7 +908,7 @@ Files:
 - `/tzwww/cgi-bin/router_usage.cgi` — validates the web session (cmd 207) and
   returns base64 of `/data/local/run/sys_dl_statistical_flow` and
   `sys_ul_statistical_flow`, plus the router's date.
-- `/tzwww/html/advance/routerUsage.html` — the tab (cards + ECharts daily chart)
+- `/tzwww/html/advance/routerUsage.html` — the tab. The four cards are clickable: Today → hourly, This week → days, This month → days, This year → months. ECharts redraws the matching axis (GB vs Hours/Days/Months).
 - `/tzwww/js/advance/routerUsage.js` — decodes the flow arrays and computes
   Today / This week / This month / This year.
 - `advancedConfig.js` gets one more entry:
@@ -920,6 +922,27 @@ daily values at `44..74`. The page adds the dl + ul files for the total.
 The router keeps daily detail for the previous and current month only; the
 yearly figure is the sum of its stored monthly totals. Data does not depend on
 any Mac app — the router is counting 24/7.
+
+### Hourly data (Today chart)
+
+The router does not expose an hourly flow series to the admin account (the
+built-in Traffic Statistics API returns `LIMITED_ACCESS`), so the installer
+configures the already-present `vnstat` package for the WAN interface:
+
+- WAN interface is detected from the default route (`ccmni2` on the tested unit).
+- `vnstat.conf`: `DatabaseDir "/data/local/vnstat"`, `Interface "<WAN>"`;
+  `/etc/config/vnstat` gets the WAN interface added.
+- `/data/local/imei_ui/vnstat_update.sh` is a small loop started by `boot.sh`
+  that runs `/usr/bin/vnstat -u -i <WAN>` every 60 s. It is needed because the
+  stock `vnstatd` in this firmware does not keep saving after its first sample.
+- `boot.sh` restores the two vnstat config files from
+  `/data/local/imei_ui/root/etc/` before OpenWrt's S99vnstat starts.
+
+**Hourly history starts when that collector is installed** (on the tested unit:
+13:43 on 17 Dec 2026). Earlier hours of that first day have no data — the chart
+labels those bars blank and says so. From then on the Today view shows 24 hour
+buckets. vnstat 1.18 JSON values are KiB (multiplied by 1024 to get bytes).
+
 
 All of this is in the same persistence tree (`/data/local/imei_ui/root/tzwww`,
 `boot.sh`, rebuilt `/data/local/imei_ui/sysupgrade.tgz` and `/data/sysupgrade.tgz`).
@@ -1038,9 +1061,10 @@ Useful files consumed by this procedure:
 - `ui/advance_imeiTool.html` — tab HTML (§5.3; md5 `25fa1a52...`)
 - `ui/advance_imeiTool.js` — tab JS (§5.4; md5 `4cf091d5...`)
 - `ui/live_advancedConfig.js` — patched advancedConfig.js (md5 `ccbb8ee8...`)
-- `ui/router_usage.cgi` — Router Usage CGI (md5 `220f941c...`)
-- `ui/advance_routerUsage.html` — Router Usage page HTML (md5 `f2083ba9...`)
-- `ui/advance_routerUsage.js` — Router Usage page JS (md5 `748e266e...`)
+- `ui/router_usage.cgi` — Router Usage CGI (md5 `694ff031...`)
+- `ui/advance_routerUsage.html` — Router Usage page HTML (md5 `0609733f...`)
+- `ui/advance_routerUsage.js` — Router Usage page JS (md5 `17f62d6c...`)
+- `ui/vnstat.conf`, `ui/vnstat.config`, `ui/vnstat_update.sh` — WAN hourly collector reference files
 - `REPORT.md` — discovery notes, screenshots/reference, earlier analysis.
 
 ## References — community prior art

@@ -161,8 +161,18 @@ printf '{"success":true,"today":"%s","dataMtime":%s,"dl":"' \
 /usr/bin/openssl base64 -A -in "$DL"
 printf '","ul":"'
 /usr/bin/openssl base64 -A -in "$UL"
-printf '"}'
+WAN_IF=$(ip route 2>/dev/null | awk '/^default/ {for(i=1;i<=NF;i++) if($i=="dev") {print $(i+1); exit}}')
+[ -n "$WAN_IF" ] || WAN_IF=ccmni2
+printf '","wanIface":"%s","vnstat":' "$WAN_IF"
+VN=$(/usr/bin/vnstat --json -i "$WAN_IF" 2>/dev/null | tr -d '\r\n')
+if printf '%s' "$VN" | grep -q '"interfaces"'; then
+  printf '%s' "$VN"
+else
+  printf 'null'
+fi
+printf '}'
 exit 0
+
 X25PRO_RU_CGI_EOF
 chmod 755 /tzwww/cgi-bin/router_usage.cgi
 
@@ -307,17 +317,21 @@ cat > /tzwww/html/advance/routerUsage.html <<'X25PRO_RU_HTML_EOF'
   #child_container { color: #303133; }
   .ru-wrap { max-width: 920px; padding: 4px 0 18px 0; font-size: 13px; }
   .ru-title { font-size: 22px; font-weight: 600; margin-bottom: 3px; }
-  .ru-sub { color: #909399; margin-bottom: 18px; }
+  .ru-sub { color: #909399; margin-bottom: 6px; }
+  .ru-hint { color: #909399; font-size: 12px; margin-bottom: 14px; }
   .ru-cards { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
-  .ru-card { flex: 1 1 150px; background: #f2f6fc; border: 1px solid #e4ecf7; border-radius: 10px; padding: 14px 16px; }
+  .ru-card { flex: 1 1 150px; background: #f2f6fc; border: 1px solid #e4ecf7; border-radius: 10px; padding: 14px 16px; cursor: pointer; transition: border-color .15s, box-shadow .15s, background .15s; }
+  .ru-card:hover { border-color: #c6e2ff; background: #f5f9ff; }
+  .ru-card.active { border-color: #409eff; background: #eef6ff; box-shadow: 0 0 0 2px rgba(64, 158, 255, .15); }
   .ru-card-k { color: #606266; font-size: 12px; margin-bottom: 4px; }
   .ru-card-v { font-size: 25px; font-weight: 600; line-height: 1.25; color: #303133; }
   .ru-card-s { color: #909399; font-size: 11px; margin-top: 4px; }
-  .ru-panel { border: 1px solid #e4e7ed; border-radius: 10px; padding: 14px 16px 8px 16px; background: #fff; }
+  .ru-panel { border: 1px solid #e4e7ed; border-radius: 10px; padding: 14px 16px 12px 16px; background: #fff; }
   .ru-panel-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
   .ru-panel-title { font-size: 14px; font-weight: 600; }
-  .ru-chip { color: #909399; font-size: 12px; }
-  .ru-chart { width: 100%; height: 310px; }
+  .ru-chip { color: #909399; font-size: 12px; margin-left: auto; margin-right: 16px; }
+  .ru-chart { width: 100%; height: 330px; }
+  .ru-subnote { color: #909399; font-size: 12px; margin-top: 0; line-height: 1.6; }
   .ru-foot { color: #909399; font-size: 12px; line-height: 1.7; margin-top: 10px; }
   .ru-foot b { color: #606266; font-weight: 600; }
   .ru-state { padding: 35px 0; color: #909399; }
@@ -329,6 +343,7 @@ cat > /tzwww/html/advance/routerUsage.html <<'X25PRO_RU_HTML_EOF'
   <div class="ru-wrap">
     <div class="ru-title">Router Usage</div>
     <div class="ru-sub">Internet data used by all devices connected to this router.</div>
+    <div class="ru-hint">Click a card to change the chart: Today → hours, This week → days, This month → days, This year → months.</div>
 
     <div v-if="loading" class="ru-state">Reading router counters…</div>
     <div v-if="error" class="ru-state ru-error">
@@ -337,22 +352,22 @@ cat > /tzwww/html/advance/routerUsage.html <<'X25PRO_RU_HTML_EOF'
 
     <template v-if="ready">
       <div class="ru-cards">
-        <div class="ru-card">
+        <div class="ru-card" :class="{ active: mode === 'today' }" @click="selectMode('today')">
           <div class="ru-card-k">Today</div>
           <div class="ru-card-v">{{ metrics.today }}</div>
           <div class="ru-card-s">router-wide · all devices</div>
         </div>
-        <div class="ru-card">
+        <div class="ru-card" :class="{ active: mode === 'week' }" @click="selectMode('week')">
           <div class="ru-card-k">This week</div>
           <div class="ru-card-v">{{ metrics.week }}</div>
           <div class="ru-card-s">Monday to today</div>
         </div>
-        <div class="ru-card">
+        <div class="ru-card" :class="{ active: mode === 'month' }" @click="selectMode('month')">
           <div class="ru-card-k">This month</div>
           <div class="ru-card-v">{{ metrics.month }}</div>
           <div class="ru-card-s">{{ monthName }} · billing total</div>
         </div>
-        <div class="ru-card">
+        <div class="ru-card" :class="{ active: mode === 'year' }" @click="selectMode('year')">
           <div class="ru-card-k">This year</div>
           <div class="ru-card-v">{{ metrics.year }}</div>
           <div class="ru-card-s">router’s stored monthly totals</div>
@@ -361,11 +376,12 @@ cat > /tzwww/html/advance/routerUsage.html <<'X25PRO_RU_HTML_EOF'
 
       <div class="ru-panel">
         <div class="ru-panel-h">
-          <span class="ru-panel-title">Daily traffic · {{ monthName }}</span>
+          <span class="ru-panel-title">{{ chartTitle }}</span>
           <span class="ru-chip">GB · router-wide</span>
           <button class="ru-refresh" @click="load">Refresh</button>
         </div>
         <div id="ruUsageChart" class="ru-chart"></div>
+        <div class="ru-subnote" v-if="chartSubnote">{{ chartSubnote }}</div>
       </div>
 
       <div class="ru-foot">
@@ -373,11 +389,13 @@ cat > /tzwww/html/advance/routerUsage.html <<'X25PRO_RU_HTML_EOF'
         These counters come from the router itself and cover all connected devices — no computer
         app needs to be running. Daily history is kept in the router’s own flow records
         (previous month + this month); the yearly figure is the sum of its stored monthly totals.
+        Hourly data is recorded by the router’s vnstat collector on its WAN interface (ccmni2).
         <span v-if="dataUpdated">· Data file updated {{ dataUpdated }}.</span>
       </div>
     </template>
   </div>
 </div>
+
 X25PRO_RU_HTML_EOF
 
 cat > /tzwww/js/advance/routerUsage.js <<'X25PRO_RU_JS_EOF'
@@ -402,53 +420,32 @@ $(document).ready(function () {
         return mb.toFixed(1) + ' MB';
     }
 
-    // The router's sys_*_statistical_flow stores (dotted in decoder):
-    //   [1..12]   monthly totals, 1-based month number
-    //   [13..43]  previous month's daily totals (day 1..31)
-    //   [44..74]  current month's daily totals  (day 1..31)
-    // These values are MB for the national/domestic counter.
+    function pad2(n) { return (n < 10 ? '0' : '') + n; }
+    var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    // vnstat 1.18 JSON traffic values are in KiB (verified against vnstat -h).
+    var GB = 1048576;
+
+    // sys_*_statistical_flow: [1..12] monthly totals; [13..43] previous month
+    // daily totals; [44..74] current month daily totals. Values are MB.
     var PREV_START = 13, CUR_START = 44;
-
-    function combined(dl, ul) {
-        var a = toStats(dl), b = toStats(ul), v = [];
-        for (var i = 0; i < 150; i++) v[i] = Math.max(0, (a.v[i] || 0) + (b.v[i] || 0));
-        return { year: a.year, month: a.month, v: v };
-    }
-
-    function weekTotal(v, ty, tm, td) {
-        var d = new Date(ty, tm - 1, td);
-        var fromMonday = (d.getDay() + 6) % 7;
-        var total = 0;
-        for (var i = 0; i <= fromMonday; i++) {
-            var day = new Date(ty, tm - 1, td - i);
-            var idx;
-            if (day.getMonth() + 1 === tm) idx = CUR_START + day.getDate() - 1;
-            else if (day.getMonth() + 1 === (tm === 1 ? 12 : tm - 1)) idx = PREV_START + day.getDate() - 1;
-            else continue;
-            total += v[idx] || 0;
-        }
-        return total;
-    }
 
     new Vue({
         el: '#child_container',
         data: {
-            loading: true,
-            error: '',
-            ready: false,
+            loading: true, error: '', ready: false, mode: 'month',
             metrics: { today: '—', week: '—', month: '—', year: '—', lastMonth: '—' },
-            monthName: '',
-            storedDays: 0,
-            dataUpdated: ''
+            monthName: '', storedDays: 0, dataUpdated: '',
+            chartTitle: '', chartXName: 'Days', chartSubnote: '',
+            flow: [], ty: 0, tm: 0, td: 0, weekOffset: 0,
+            vnHours: null, hourMessage: ''
         },
         mounted: function () { this.load(); },
         beforeDestroy: function () { if (chart) { chart.dispose(); chart = null; } },
         methods: {
             load: function () {
                 var self = this;
-                self.loading = true;
-                self.error = '';
-                self.ready = false;
+                self.loading = true; self.error = ''; self.ready = false;
                 var params = new URLSearchParams();
                 params.set('sessionId', sessionStorage.getItem('sessionId') || '');
                 fetch('/cgi-bin/router_usage.cgi', {
@@ -457,95 +454,160 @@ $(document).ready(function () {
                     body: params.toString()
                 }).then(function (r) { return r.text(); }).then(function (text) {
                     var j;
-                    try { j = JSON.parse(text); }
-                    catch (e) { throw new Error('Bad server response'); }
+                    try { j = JSON.parse(text); } catch (e) { throw new Error('Bad server response'); }
                     if (!j.success) throw new Error(j.message || 'Usage data unavailable');
                     self.apply(j);
                 }).catch(function (e) {
-                    self.error = e.message || String(e);
-                    self.loading = false;
+                    self.error = e.message || String(e); self.loading = false;
                 });
             },
+            dayTotalFor: function (d) {
+                var m = d.getMonth() + 1, day = d.getDate();
+                if (m === this.tm) return this.flow[CUR_START + day - 1] || 0;
+                if (m === this.tm - 1 || (this.tm === 1 && m === 12)) return this.flow[PREV_START + day - 1] || 0;
+                return 0;
+            },
+            weekTotal: function () {
+                var total = 0;
+                for (var i = this.weekOffset; i >= 0; i--) {
+                    total += this.dayTotalFor(new Date(this.ty, this.tm - 1, this.td - i));
+                }
+                return total;
+            },
             apply: function (j) {
-                var self = this;
-                var f = combined(j.dl, j.ul);
-                var v = f.v;
+                var dl = toStats(j.dl), ul = toStats(j.ul), v = [];
+                for (var i = 0; i < 150; i++) v[i] = Math.max(0, (dl.v[i] || 0) + (ul.v[i] || 0));
                 var p = j.today.split('-');
-                var ty = Number(p[0]), tm = Number(p[1]), td = Number(p[2]);
-                var ym = new Date(ty, tm - 1, 1);
-                self.monthName = ym.toLocaleString(undefined, { month: 'long', year: 'numeric' });
+                this.flow = v; this.ty = Number(p[0]); this.tm = Number(p[1]); this.td = Number(p[2]);
+                this.weekOffset = (new Date(this.ty, this.tm - 1, this.td).getDay() + 6) % 7;
+                this.monthName = new Date(this.ty, this.tm - 1, 1).toLocaleString(undefined, { month: 'long', year: 'numeric' });
 
-                var yearTotal = 0, monthCount = 0;
-                for (var m = 1; m <= 12; m++) {
-                    yearTotal += v[m] || 0;
-                    if ((v[m] || 0) > 0) monthCount++;
-                }
-                var daysInMonth = new Date(ty, tm, 0).getDate();
-                var storedDays = 0;
+                var yearTotal = 0;
+                for (var m = 1; m <= 12; m++) yearTotal += v[m] || 0;
+                var daysInMonth = new Date(this.ty, this.tm, 0).getDate(), stored = 0;
                 for (var d = 1; d <= daysInMonth; d++) {
-                    if (d <= td && (v[CUR_START + d - 1] || 0) > 0) storedDays++;
+                    if (d <= this.td && (v[CUR_START + d - 1] || 0) > 0) stored++;
                 }
 
-                self.metrics = {
-                    today: fmtMB(v[CUR_START + td - 1] || 0),
-                    week: fmtMB(weekTotal(v, ty, tm, td)),
+                this.metrics = {
+                    today: fmtMB(v[CUR_START + this.td - 1] || 0),
+                    week: fmtMB(this.weekTotal()),
                     month: fmtMB(v[12] || 0),
                     year: fmtMB(yearTotal),
                     lastMonth: fmtMB(v[11] || 0)
                 };
-                self.storedDays = storedDays;
-                self.dataUpdated = j.dataMtime ? new Date(Number(j.dataMtime) * 1000).toLocaleString() : '';
+                this.storedDays = stored;
+                this.dataUpdated = j.dataMtime ? new Date(Number(j.dataMtime) * 1000).toLocaleString() : '';
 
-                self.loading = false;
-                self.ready = true;
-
-                var days = [], values = [], raw = [];
-                for (var day = 1; day <= td; day++) {
-                    var mb = v[CUR_START + day - 1] || 0;
-                    days.push(String(day));
-                    values.push(Number((mb / 1024).toFixed(3)));
-                    raw.push(mb);
+                this.vnHours = null; this.hourMessage = '';
+                if (j.vnstat && j.vnstat.interfaces && j.vnstat.interfaces.length) {
+                    var iface = null, want = j.wanIface || 'ccmni2';
+                    for (var k = 0; k < j.vnstat.interfaces.length; k++) {
+                        if (j.vnstat.interfaces[k].id === want) { iface = j.vnstat.interfaces[k]; break; }
+                    }
+                    if (!iface) iface = j.vnstat.interfaces[0];
+                    var hh = (iface.traffic && iface.traffic.hours) || [];
+                    var hours = new Array(24).fill(null);
+                    for (var h = 0; h < hh.length; h++) {
+                        var e = hh[h], dt = e.date || {};
+                        if (dt.year === this.ty && dt.month === this.tm && dt.day === this.td && e.id >= 0 && e.id < 24) {
+                            hours[e.id] = (e.rx || 0) + (e.tx || 0);
+                        }
+                    }
+                    this.vnHours = hours;
+                    var first = -1;
+                    for (h = 0; h < 24; h++) if (hours[h] !== null) { first = h; break; }
+                    this.hourMessage = first < 0
+                        ? 'No hourly samples for today yet.'
+                        : 'Hourly data begins at ' + pad2(first) + ':00 today — the router-side hourly collector was added today. Earlier hours are not available.';
+                } else {
+                    this.hourMessage = 'Hourly data is not available.';
                 }
-                self.$nextTick(function () { self.draw(days, values, raw); });
+
+                this.loading = false; this.ready = true; this.mode = 'month';
+                this.updateChart();
             },
-            draw: function (days, values, raw) {
-                if (!window.echarts) {
-                    this.error = 'Chart library is unavailable.';
-                    return;
+            selectMode: function (mode) {
+                if (this.mode === mode) { this.updateChart(); return; }
+                this.mode = mode; this.updateChart();
+            },
+            updateChart: function () {
+                var self = this;
+                if (!this.ready) return;
+                this.$nextTick(function () { self.renderChart(); });
+            },
+            renderChart: function () {
+                if (!window.echarts) { this.error = 'Chart library is unavailable.'; return; }
+                var v = this.flow, labels = [], values = [], xName = 'Days', title = '', sub = '';
+
+                if (this.mode === 'today') {
+                    for (var h = 0; h < 24; h++) {
+                        labels.push(pad2(h));
+                        values.push(this.vnHours && this.vnHours[h] !== null ? Number((this.vnHours[h] / GB).toFixed(3)) : null);
+                    }
+                    xName = 'Hours'; sub = this.hourMessage;
+                    title = 'Hourly traffic · ' + this.td + ' ' + this.monthName;
+                } else if (this.mode === 'week') {
+                    for (var i = 0; i < 7; i++) {
+                        var wd = new Date(this.ty, this.tm - 1, this.td - this.weekOffset + i);
+                        labels.push(WEEKDAYS[i] + ' ' + wd.getDate());
+                        values.push(i <= this.weekOffset ? Number(((this.dayTotalFor(wd)) / 1024).toFixed(3)) : null);
+                    }
+                    xName = 'Days';
+                    title = 'Daily traffic · week of ' + new Date(this.ty, this.tm - 1, this.td - this.weekOffset).toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
+                    sub = 'Monday to today; future days are left empty.';
+                } else if (this.mode === 'month') {
+                    for (var d = 1; d <= this.td; d++) {
+                        labels.push(String(d));
+                        values.push(Number(((v[CUR_START + d - 1] || 0) / 1024).toFixed(3)));
+                    }
+                    xName = 'Days';
+                    title = 'Daily traffic · ' + this.monthName;
+                    sub = 'Daily totals from the router’s stored flow records.';
+                } else {
+                    for (var m = 1; m <= 12; m++) {
+                        labels.push(MONTHS[m - 1]);
+                        values.push(Number(((v[m] || 0) / 1024).toFixed(3)));
+                    }
+                    xName = 'Months'; title = 'Monthly traffic · ' + this.ty;
+                    sub = 'Monthly totals stored by the router.';
                 }
-                if (chart) chart.dispose();
+
+                this.chartTitle = title; this.chartXName = xName; this.chartSubnote = sub;
+
+                if (chart) { chart.dispose(); chart = null; }
                 var el = document.getElementById('ruUsageChart');
                 if (!el) return;
                 chart = echarts.init(el);
                 chart.setOption({
                     color: ['#409eff'],
-                    grid: { left: 52, right: 22, top: 24, bottom: 34 },
+                    animationDuration: 250,
+                    grid: { left: 58, right: 26, top: 46, bottom: 62 },
                     tooltip: {
                         trigger: 'axis',
                         formatter: function (params) {
                             var p = params[0];
-                            return p.axisValue + ': ' + fmtMB(raw[p.dataIndex]);
+                            if (p.value === null || p.value === undefined || p.value === '-') return p.axisValue + ': —';
+                            return p.axisValue + ': ' + Number(p.value).toFixed(2) + ' GB';
                         }
                     },
                     xAxis: {
-                        type: 'category',
-                        data: days,
-                        name: 'Day',
-                        axisLabel: { color: '#606266', interval: days.length > 20 ? 1 : 0 }
+                        type: 'category', data: labels,
+                        name: xName, nameLocation: 'middle', nameGap: 30,
+                        nameTextStyle: { color: '#606266', fontSize: 12 },
+                        axisLabel: { color: '#606266', interval: 0, fontSize: 11 }
                     },
                     yAxis: {
-                        type: 'value',
-                        name: 'GB',
-                        axisLabel: { color: '#606266', formatter: '{value}' },
+                        type: 'value', name: 'GB', nameLocation: 'end', nameGap: 12,
+                        nameTextStyle: { color: '#606266', fontSize: 12 },
+                        axisLabel: { color: '#606266' },
                         splitLine: { lineStyle: { color: '#ebeef5' } }
                     },
                     series: [{
-                        type: 'bar',
-                        data: values,
-                        barMaxWidth: 18,
+                        type: 'bar', data: values, barMaxWidth: 18,
                         itemStyle: { borderRadius: [3, 3, 0, 0] }
                     }]
-                });
+                }, true);
                 if (!window.__ruResize) {
                     window.__ruResize = function () { if (chart) chart.resize(); };
                     window.addEventListener('resize', window.__ruResize);
@@ -554,6 +616,7 @@ $(document).ready(function () {
         }
     });
 });
+
 X25PRO_RU_JS_EOF
 
 cat > /tzwww/js/advance/advancedConfig.js <<'X25PRO_ADV_EOF'
@@ -563,7 +626,7 @@ X25PRO_ADV_EOF
 printf '%s' "$(cat /tzwww/js/advance/advancedConfig.js)" > /tzwww/js/advance/advancedConfig.js
 
 # verify embedded files landed exactly (MD5 from the verified source files)
-for spec in "e0b8f96b8990d73afca57842fa5eb430 /tzwww/cgi-bin/imei_tool.cgi"             "25fa1a522f07f6bea5750c2e41c96776 /tzwww/html/advance/imeiTool.html"             "4cf091d5f032365db6f07ba866b8381c /tzwww/js/advance/imeiTool.js"             "ccbb8ee8ca019c399e82c96fe027d520 /tzwww/js/advance/advancedConfig.js"             "220f941c7d8e48eb0db7b65bdd4bcb0e /tzwww/cgi-bin/router_usage.cgi" "f2083ba99e1bd3fe65ae9663c1b794f7 /tzwww/html/advance/routerUsage.html" "748e266e826bb9f589a1476d3372b0ce /tzwww/js/advance/routerUsage.js"; do
+for spec in "e0b8f96b8990d73afca57842fa5eb430 /tzwww/cgi-bin/imei_tool.cgi"             "25fa1a522f07f6bea5750c2e41c96776 /tzwww/html/advance/imeiTool.html"             "4cf091d5f032365db6f07ba866b8381c /tzwww/js/advance/imeiTool.js"             "ccbb8ee8ca019c399e82c96fe027d520 /tzwww/js/advance/advancedConfig.js"             "694ff0316fec8561922d630bbdf4c149 /tzwww/cgi-bin/router_usage.cgi" "0609733fb2cd30615b17cc5358ff6405 /tzwww/html/advance/routerUsage.html" "17f62d6c5320b60b08b02ac026837e32 /tzwww/js/advance/routerUsage.js"; do
     set -- $spec
     got=$(md5sum "$2" | awk '{print $1}')
     if [ "$got" != "$1" ]; then
@@ -572,6 +635,26 @@ for spec in "e0b8f96b8990d73afca57842fa5eb430 /tzwww/cgi-bin/imei_tool.cgi"     
     fi
 done
 echo "[1/4] IMEI Tool + Router Usage UI files installed."
+
+
+# ------------------------------------------------- 1b. vnstat hourly capture
+if [ -x /usr/bin/vnstat ] && [ -f /etc/vnstat.conf ] && [ -f /etc/config/vnstat ]; then
+    WAN_IF=$(ip route 2>/dev/null | awk '/^default/ {for(i=1;i<=NF;i++) if($i=="dev") {print $(i+1); exit}}')
+    [ -n "$WAN_IF" ] || WAN_IF=ccmni2
+    echo "vnstat WAN interface: $WAN_IF"
+    mkdir -p /data/local/vnstat /data/local/imei_ui/root/etc/config
+    cp /etc/vnstat.conf /data/local/imei_ui/root/etc/vnstat.conf
+    sed -i 's|^[[:space:]]*DatabaseDir[[:space:]].*|DatabaseDir "/data/local/vnstat"|' /data/local/imei_ui/root/etc/vnstat.conf
+    sed -i "s|^[[:space:]]*Interface[[:space:]].*|Interface \"$WAN_IF\"|" /data/local/imei_ui/root/etc/vnstat.conf
+    cp /data/local/imei_ui/root/etc/vnstat.conf /etc/vnstat.conf
+    cp /etc/config/vnstat /data/local/imei_ui/root/etc/config/vnstat
+    grep -q "list interface '$WAN_IF'" /data/local/imei_ui/root/etc/config/vnstat || printf "\tlist interface '%s'\n" "$WAN_IF" >> /data/local/imei_ui/root/etc/config/vnstat
+    cp /data/local/imei_ui/root/etc/config/vnstat /etc/config/vnstat
+    /usr/bin/vnstat -u -i "$WAN_IF" >/dev/null 2>&1 || true
+    echo "[1b/4] vnstat hourly collector configured for $WAN_IF (database in /data/local/vnstat)."
+else
+    echo "WARNING: vnstat not available — Router Usage hourly view will have no data."
+fi
 
 # ------------------------------------------------- 2. config-level unlock fields
 # Same state measured on the unlocked reference unit (see UNLOCK_ANALYSIS.md).
@@ -609,11 +692,29 @@ if ! grep -q 'imei_ui/boot.sh' "$ROOT/etc/rc.local"; then
 fi
 grep -q 'imei_ui/boot.sh' "$ROOT/etc/rc.local" || { echo "ERROR: rc.local hook failed"; exit 1; }
 
+cat > /data/local/imei_ui/vnstat_update.sh <<'X25PRO_VNSTAT_UPDATE_EOF'
+#!/bin/sh
+# Keep the vnstat database used by the Router Usage hourly chart fresh.
+while true; do
+  IF=$(ip route 2>/dev/null | awk '/^default/ {for(i=1;i<=NF;i++) if($i=="dev") {print $(i+1); exit}}')
+  [ -n "$IF" ] || IF=ccmni2
+  /usr/bin/vnstat -u -i "$IF" >/dev/null 2>&1
+  sleep 60
+done
+X25PRO_VNSTAT_UPDATE_EOF
+chmod 755 /data/local/imei_ui/vnstat_update.sh
+
 cat > /data/local/imei_ui/boot.sh <<'X25PRO_BOOT_EOF'
 #!/bin/sh
 cp -r /data/local/imei_ui/root/tzwww/. /tzwww/
 chmod 755 /tzwww/cgi-bin/imei_tool.cgi
 chmod 755 /tzwww/cgi-bin/router_usage.cgi
+if [ -f /data/local/imei_ui/root/etc/vnstat.conf ]; then
+  cp /data/local/imei_ui/root/etc/vnstat.conf /etc/vnstat.conf
+  cp /data/local/imei_ui/root/etc/config/vnstat /etc/config/vnstat
+  mkdir -p /data/local/vnstat
+  [ -x /data/local/imei_ui/vnstat_update.sh ] && /data/local/imei_ui/vnstat_update.sh >/dev/null 2>&1 &
+fi
 cp /data/local/imei_ui/sysupgrade.tgz /data/sysupgrade.tgz
 X25PRO_BOOT_EOF
 chmod 755 /data/local/imei_ui/boot.sh

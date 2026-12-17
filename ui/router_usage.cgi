@@ -43,5 +43,14 @@ printf '{"success":true,"today":"%s","dataMtime":%s,"dl":"' \
 /usr/bin/openssl base64 -A -in "$DL"
 printf '","ul":"'
 /usr/bin/openssl base64 -A -in "$UL"
-printf '"}'
+WAN_IF=$(ip route 2>/dev/null | awk '/^default/ {for(i=1;i<=NF;i++) if($i=="dev") {print $(i+1); exit}}')
+[ -n "$WAN_IF" ] || WAN_IF=ccmni2
+printf '","wanIface":"%s","vnstat":' "$WAN_IF"
+VN=$(/usr/bin/vnstat --json -i "$WAN_IF" 2>/dev/null | tr -d '\r\n')
+if printf '%s' "$VN" | grep -q '"interfaces"'; then
+  printf '%s' "$VN"
+else
+  printf 'null'
+fi
+printf '}'
 exit 0
