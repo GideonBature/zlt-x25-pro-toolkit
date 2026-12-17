@@ -1,0 +1,7 @@
+Partitions whose MD5 changed after IMEI <new-imei-redacted> reapply + reboot:
+mtd48_user_config.bin  62a4d7617d12887a6adcf11be98486dc -> db2132bf618b575551c25755fd4df6d7
+mtd49_productinfo.bin  40c270c8db64d6d76d99c5fbf1003eb3 -> 3ac0017ad8a99e7641ebaa10bde8019a
+mtd50_user_data.bin  861b5ec40ed0de7b20ea8f94071a3f50 -> c54716d15f53bc8efa90483ae4d6d247
+mtd7_nvdata.bin  22b2e7855e830664cf292c0d86afdb15 -> 260a403bf982bb3a0976534e4a002a7f
+mtd8_protect1.bin  9011f258d4057e0d8549b1377be19902 -> 0dabe2454b412d51a1184cdadb6f7503
+mtd9_protect2.bin  9f4b7fed0907547ff739f64650256d15 -> 3aeb57cf9bc7d94f1c968bc15fce4a54

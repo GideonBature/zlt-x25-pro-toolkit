@@ -1,0 +1,308 @@
+[
+ {
+  "file": "mtd0_preloader.bin",
+  "size": 4194304,
+  "sha256": "73b6b43ddb60664e374eeabcd96779b84b5fa7e1a90cd2d705c2142e61e91eb3",
+  "md5": "b9fe1538f017a31691abcd55aeb40f20"
+ },
+ {
+  "file": "mtd10_mcf1_a.bin",
+  "size": 8388608,
+  "sha256": "c01bb4545be6644cb666943b501d20ecc447208b25ad06879e7a29bb70c32351",
+  "md5": "e5947a9f0ebc3ce5cda8a89828b99230"
+ },
+ {
+  "file": "mtd11_mcf2_a.bin",
+  "size": 8388608,
+  "sha256": "6762592011405cc420e001697b0d245b8a01871f7934f2b132b4ca9d231bd154",
+  "md5": "4b42ff1f17ccd461924dd602771e0bb0"
+ },
+ {
+  "file": "mtd12_mcf1_b.bin",
+  "size": 8388608,
+  "sha256": "c01bb4545be6644cb666943b501d20ecc447208b25ad06879e7a29bb70c32351",
+  "md5": "e5947a9f0ebc3ce5cda8a89828b99230"
+ },
+ {
+  "file": "mtd13_mcf2_b.bin",
+  "size": 8388608,
+  "sha256": "6762592011405cc420e001697b0d245b8a01871f7934f2b132b4ca9d231bd154",
+  "md5": "4b42ff1f17ccd461924dd602771e0bb0"
+ },
+ {
+  "file": "mtd14_seccfg.bin",
+  "size": 1048576,
+  "sha256": "bd0bf1d69cb6b2bedbfa23b6ef69c3c8101bf60d246d158e0aa4cedda0f286a8",
+  "md5": "48ee7c16693fc9e7800f72f5a927dea5"
+ },
+ {
+  "file": "mtd15_boot_para.bin",
+  "size": 2097152,
+  "sha256": "9a6e446dd86c9a38f88ca60269ab592b252800e313ef9b9b0e5cfb667dd9bace",
+  "md5": "b64938c57e52e2191356ffab22c81e7d"
+ },
+ {
+  "file": "mtd16_nvram.bin",
+  "size": 33554432,
+  "sha256": "e238dcb126ba5c135f468b9065327a60fe54f9a651e6ba02945f19986b3294bc",
+  "md5": "589ad014e7c1b10f1b35df91e8e002e8"
+ },
+ {
+  "file": "mtd17_md1img_a.bin",
+  "size": 83886080,
+  "sha256": "03b7e567b82365527325ce5c659f592847e3833b8a09609f88cc01fde3981310",
+  "md5": "3dbf14a862872ca5ffebdea9d25b6095"
+ },
+ {
+  "file": "mtd18_md1dsp_a.bin",
+  "size": 10485760,
+  "sha256": "bb9bcbe037e30582b17d8d307a71d9c3bba1c1ba4bfa8e93acbd1ae3dda39111",
+  "md5": "3a6320a65aff1d8df989f52957508931"
+ },
+ {
+  "file": "mtd19_spmfw_a.bin",
+  "size": 1048576,
+  "sha256": "c145320d37ada334aafefe3d7a5fb70bdae082beb98b35256ee6f5074b6a00d6",
+  "md5": "358e52a074f3ebd98b5eab5cb789f29a"
+ },
+ {
+  "file": "mtd1_preloader_backup.bin",
+  "size": 2097152,
+  "sha256": "a73cea8124e522994486f57940006361f38a35bb26b4ad629cb768fdc3e9276d",
+  "md5": "d8d568d1e4d65edef1a23c3f107d4bd6"
+ },
+ {
+  "file": "mtd20_pi_img_a.bin",
+  "size": 1048576,
+  "sha256": "305a34f3b5abefcfcef32231ce5b68b19350958e3e4e7e2e9588fa1c1e2ab83a",
+  "md5": "3b4cdf5bf2e6764b4d1f789d7d62fbb4"
+ },
+ {
+  "file": "mtd21_dpm_a.bin",
+  "size": 1048576,
+  "sha256": "76e50b8f99c2a3bef1d59e6a35798cd19f51bcc15cc1a0310e7577782931929e",
+  "md5": "9cf0c156811f8f9d5c5312373e3e35cf"
+ },
+ {
+  "file": "mtd22_medmcu_a.bin",
+  "size": 1048576,
+  "sha256": "c8038716f23dfd5dbe5e861421aef98c99809ba08ff82d508b31a247a7e060a8",
+  "md5": "b687bf8b456cb4e7e37811bbed45789e"
+ },
+ {
+  "file": "mtd23_sspm_a.bin",
+  "size": 2097152,
+  "sha256": "5d6766c8a33efdae6ef11aeff109f558bd04945a8ff704036574bc7f03c5cf56",
+  "md5": "882f3ac3891a77789f8fc64b253ed322"
+ },
+ {
+  "file": "mtd24_mcupm_a.bin",
+  "size": 2097152,
+  "sha256": "8378d50b19f63a56c1e756bb300e9b7078789b070b0ce5d24c6f7ad19cfc19d4",
+  "md5": "7eea09e9e5cdc4973d2b38c9013d8704"
+ },
+ {
+  "file": "mtd25_lk_a.bin",
+  "size": 2097152,
+  "sha256": "8e8ebf0196bdb3bace0ce17d10c53031b591a7b285288a1efb003a7a01ac5118",
+  "md5": "1b118b3d48c78540bb476934a55ebd51"
+ },
+ {
+  "file": "mtd26_tee_a.bin",
+  "size": 1048576,
+  "sha256": "7c86458bf8911861db359e0a3c00f097e706eecc4735fa40281046ef711d6314",
+  "md5": "3a4e27cf7c219ad56878e20cda616eb6"
+ },
+ {
+  "file": "mtd27_boot_a.bin",
+  "size": 33554432,
+  "sha256": "6a286bf5e109455014dd1a063f01dcd928df62697fafec13afe98719c683c0dc",
+  "md5": "277d75e6659d710580ee5b598e2a6f63"
+ },
+ {
+  "file": "mtd28_rootfs_sig_a.bin",
+  "size": 1048576,
+  "sha256": "5b8f389c9650c4e93f39199c2077ce52804eb98954d0c1d7a9dfeabcd019fa3c",
+  "md5": "5b72ddf09985857a88266cb6d2c65618"
+ },
+ {
+  "file": "mtd29_rootfs_a.bin",
+  "size": 67108864,
+  "sha256": "f50389a8ab611c6d3cdcedeac63558d584a1c275d99ef16b9ebcfadf32eecf48",
+  "md5": "6cfc6d4145526c5ed63f667cfe648df6"
+ },
+ {
+  "file": "mtd2_proinfo.bin",
+  "size": 1048576,
+  "sha256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec",
+  "md5": "2fdd6851b32ae931637d4845c037b550"
+ },
+ {
+  "file": "mtd30_md1img_b.bin",
+  "size": 83886080,
+  "sha256": "03b7e567b82365527325ce5c659f592847e3833b8a09609f88cc01fde3981310",
+  "md5": "3dbf14a862872ca5ffebdea9d25b6095"
+ },
+ {
+  "file": "mtd31_md1dsp_b.bin",
+  "size": 10485760,
+  "sha256": "bb9bcbe037e30582b17d8d307a71d9c3bba1c1ba4bfa8e93acbd1ae3dda39111",
+  "md5": "3a6320a65aff1d8df989f52957508931"
+ },
+ {
+  "file": "mtd32_spmfw_b.bin",
+  "size": 1048576,
+  "sha256": "c145320d37ada334aafefe3d7a5fb70bdae082beb98b35256ee6f5074b6a00d6",
+  "md5": "358e52a074f3ebd98b5eab5cb789f29a"
+ },
+ {
+  "file": "mtd33_pi_img_b.bin",
+  "size": 1048576,
+  "sha256": "305a34f3b5abefcfcef32231ce5b68b19350958e3e4e7e2e9588fa1c1e2ab83a",
+  "md5": "3b4cdf5bf2e6764b4d1f789d7d62fbb4"
+ },
+ {
+  "file": "mtd34_dpm_b.bin",
+  "size": 1048576,
+  "sha256": "76e50b8f99c2a3bef1d59e6a35798cd19f51bcc15cc1a0310e7577782931929e",
+  "md5": "9cf0c156811f8f9d5c5312373e3e35cf"
+ },
+ {
+  "file": "mtd35_medmcu_b.bin",
+  "size": 1048576,
+  "sha256": "c8038716f23dfd5dbe5e861421aef98c99809ba08ff82d508b31a247a7e060a8",
+  "md5": "b687bf8b456cb4e7e37811bbed45789e"
+ },
+ {
+  "file": "mtd36_sspm_b.bin",
+  "size": 2097152,
+  "sha256": "5d6766c8a33efdae6ef11aeff109f558bd04945a8ff704036574bc7f03c5cf56",
+  "md5": "882f3ac3891a77789f8fc64b253ed322"
+ },
+ {
+  "file": "mtd37_mcupm_b.bin",
+  "size": 2097152,
+  "sha256": "8378d50b19f63a56c1e756bb300e9b7078789b070b0ce5d24c6f7ad19cfc19d4",
+  "md5": "7eea09e9e5cdc4973d2b38c9013d8704"
+ },
+ {
+  "file": "mtd38_lk_b.bin",
+  "size": 2097152,
+  "sha256": "8e8ebf0196bdb3bace0ce17d10c53031b591a7b285288a1efb003a7a01ac5118",
+  "md5": "1b118b3d48c78540bb476934a55ebd51"
+ },
+ {
+  "file": "mtd39_tee_b.bin",
+  "size": 1048576,
+  "sha256": "7c86458bf8911861db359e0a3c00f097e706eecc4735fa40281046ef711d6314",
+  "md5": "3a4e27cf7c219ad56878e20cda616eb6"
+ },
+ {
+  "file": "mtd3_misc.bin",
+  "size": 1048576,
+  "sha256": "205a27330bdcca144d31e25302af77374e044c0c0830e06cf76d333982fb1ebc",
+  "md5": "7388aa3c23589554afdb79915fa1a366"
+ },
+ {
+  "file": "mtd40_boot_b.bin",
+  "size": 33554432,
+  "sha256": "6a286bf5e109455014dd1a063f01dcd928df62697fafec13afe98719c683c0dc",
+  "md5": "277d75e6659d710580ee5b598e2a6f63"
+ },
+ {
+  "file": "mtd41_rootfs_sig_b.bin",
+  "size": 1048576,
+  "sha256": "5b8f389c9650c4e93f39199c2077ce52804eb98954d0c1d7a9dfeabcd019fa3c",
+  "md5": "5b72ddf09985857a88266cb6d2c65618"
+ },
+ {
+  "file": "mtd42_rootfs_b.bin",
+  "size": 67108864,
+  "sha256": "f50389a8ab611c6d3cdcedeac63558d584a1c275d99ef16b9ebcfadf32eecf48",
+  "md5": "6cfc6d4145526c5ed63f667cfe648df6"
+ },
+ {
+  "file": "mtd43_loader_ext_a.bin",
+  "size": 1048576,
+  "sha256": "a53539eed834232f480508c49224301c8f8078f103d9b47c2064f21e3b1cc043",
+  "md5": "df6a15e894a5b99f02cea5883a9b571a"
+ },
+ {
+  "file": "mtd44_loader_ext_b.bin",
+  "size": 1048576,
+  "sha256": "a53539eed834232f480508c49224301c8f8078f103d9b47c2064f21e3b1cc043",
+  "md5": "df6a15e894a5b99f02cea5883a9b571a"
+ },
+ {
+  "file": "mtd45_raw1.bin",
+  "size": 2097152,
+  "sha256": "4bda3a28f4ffe603c0ec1258c0034d65a1a0d35ab7bd523a834608adabf03cc5",
+  "md5": "b23b5d09162b92c0284923a7f628d2a5"
+ },
+ {
+  "file": "mtd46_raw2.bin",
+  "size": 2097152,
+  "sha256": "4bda3a28f4ffe603c0ec1258c0034d65a1a0d35ab7bd523a834608adabf03cc5",
+  "md5": "b23b5d09162b92c0284923a7f628d2a5"
+ },
+ {
+  "file": "mtd47_qraw.bin",
+  "size": 3145728,
+  "sha256": "f27e21ba6ba8d075ce79f9c37b1fc6cda9282547dfb9a8ad2efdb4e1b5e29b0f",
+  "md5": "ffbff4e8844a177e5702823b357c9461"
+ },
+ {
+  "file": "mtd48_user_config.bin",
+  "size": 10485760,
+  "sha256": "c53ecf4198bbd3d55e4ed083bded80a7602d98b847a26ad89e91b5d95398862c",
+  "md5": "db2132bf618b575551c25755fd4df6d7"
+ },
+ {
+  "file": "mtd49_productinfo.bin",
+  "size": 4194304,
+  "sha256": "38ae1d0f668b53db6b9f4ec0ba93a66134942cf5ded2e9fc37477a679cbdc8b1",
+  "md5": "3ac0017ad8a99e7641ebaa10bde8019a"
+ },
+ {
+  "file": "mtd4_para.bin",
+  "size": 1048576,
+  "sha256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec",
+  "md5": "2fdd6851b32ae931637d4845c037b550"
+ },
+ {
+  "file": "mtd50_user_data.bin",
+  "size": 448266240,
+  "sha256": "f4131632ab6bcf5d35fb843acb58ee69c682094130fd5e164d8e61e9f35a338c",
+  "md5": "c54716d15f53bc8efa90483ae4d6d247"
+ },
+ {
+  "file": "mtd5_expdb.bin",
+  "size": 20971520,
+  "sha256": "171c0c0570d0cf0776e0ebe183a3b8074261da12f185c7a6bc758ae5363a09b2",
+  "md5": "b32dc91e3b32837e2fec9e7d53c0ef24"
+ },
+ {
+  "file": "mtd6_nvcfg.bin",
+  "size": 33554432,
+  "sha256": "4a8c921227c02e9faee3246b8eaaee3df33e31489f31db042d1462d3eb2e2162",
+  "md5": "804cceb8c77aff654b75a8afbcd67aa2"
+ },
+ {
+  "file": "mtd7_nvdata.bin",
+  "size": 33554432,
+  "sha256": "88d0ac5b9794119170376664668625a9134a83dcc08d6b0118e0116f3a474ad5",
+  "md5": "260a403bf982bb3a0976534e4a002a7f"
+ },
+ {
+  "file": "mtd8_protect1.bin",
+  "size": 8388608,
+  "sha256": "afc2089b3a74dec1d0b23576a0f6d82906b22fb8a6bd1ca8e5e8fec0136f3ddd",
+  "md5": "0dabe2454b412d51a1184cdadb6f7503"
+ },
+ {
+  "file": "mtd9_protect2.bin",
+  "size": 8388608,
+  "sha256": "f0b932b9e9031652efb9cec96ff4f56bac6bf5086932e72dcbee5c343a22747b",
+  "md5": "3aeb57cf9bc7d94f1c968bc15fce4a54"
+ }
+]

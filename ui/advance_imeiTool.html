@@ -1,0 +1,54 @@
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<script type="text/javascript" src="../../js/advance/imeiTool.js"></script>
+<div id="child_container" v-cloak>
+    <div id="child_template" style="float:left;width:60%;">
+        <table class="detail" cellspacing="0">
+            <tr>
+                <th>Current IMEI</th>
+                <td>
+                    <el-input v-model="currentImei" :readonly="true" name="currentImei" style="width:260px;"></el-input>
+                    <div style="margin-top:8px;">
+                        <el-button type="primary" @click="readImei" :disabled="busy">Read IMEI</el-button>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <th>Write IMEI</th>
+                <td>
+                    <el-input v-model="newImei" maxlength="15" name="newImei" placeholder="15-digit IMEI" style="width:260px;"></el-input>
+                    <div style="margin-top:8px;">
+                        <el-button type="primary" @click="writeImei" :disabled="busy">Write IMEI</el-button>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <th>Result</th>
+                <td>
+                    <el-input type="textarea" :rows="2" readonly v-model="result"></el-input>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="helper_box" style="float:right;">
+        <div id="helper" style="height:80vh;">
+            <div id="helperContainer">
+                <div id="helper0">
+                    <div class="helper_name">IMEI Tool</div>
+                    <div class="helper_desc">
+                        <li>Sends AT commands directly to the RG500L-EU modem via the router's root AT interface.</li>
+                    </div>
+                    <div class="helper_name">Read IMEI</div>
+                    <div class="helper_desc">
+                        <li>Reads and displays the current IMEI stored in the modem.</li>
+                    </div>
+                    <div class="helper_name">Write IMEI</div>
+                    <div class="helper_desc">
+                        <li>Writes a new 15-digit IMEI to the modem NVM using AT+EGMR=1,7,&quot;...&quot;.</li>
+                        <li style="color:#9a6700;">This change is not reversible by a reboot. Only use an IMEI that is legally permitted for this device.</li>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <span style="clear:both"></span>
+</div>
