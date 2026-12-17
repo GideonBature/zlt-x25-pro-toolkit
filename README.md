@@ -20,6 +20,7 @@
 | [`FIRMWARE_BACKUP.md`](FIRMWARE_BACKUP.md) | backup contents, validation, restore steps |
 | [`REPORT.md`](REPORT.md) | chronological lab notes |
 | `ui/` | final tab HTML/JS + CGI source |
+| `installer/install.sh` | one-command root installer: UI + persistence + config-level unlock fields |
 | `firmware/x25pro_3.5.15_sysupgrade_unlocked.tar.gz` | safe System Upgrade image (passed `sysupgrade -T`) |
 | `dump/` | manifests/hashes only — **raw `.bin` is private and absent** |
 | `scripts/` | dump/build helper scripts |
@@ -40,6 +41,23 @@
 - ❌ **No IMEI / serial.** Those are `/productinfo` + NV data and are not
   in this image; the recipient keeps their own.
 
+
+### One-command installer
+
+If you already have the root shell, [`installer/install.sh`](installer/install.sh)
+performs all of the installation in one go (UI files, persistence, config-level
+unlock fields, copyright). It never writes an IMEI:
+
+```sh
+cd /tmp
+curl -sL -o install.sh https://raw.githubusercontent.com/GideonBature/zlt-x25-pro-toolkit/main/installer/install.sh
+sh install.sh
+```
+
+Then clean up the DMZ/telnet and reboot. See [`installer/README.md`](installer/README.md).
+The config-level unlock fields are the inferred method from `UNLOCK_ANALYSIS.md`
+(not tested from a locked state); the installer was tested end-to-end on the
+reference X25 PRO.
 
 > **Status:** implemented and verified on 2026-12-17 against a live ZLT X25 PRO.
 > It survives a reboot (tested).
