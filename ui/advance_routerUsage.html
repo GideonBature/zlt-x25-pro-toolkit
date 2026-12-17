@@ -1,0 +1,79 @@
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<script type="text/javascript" src="../../js/echarts.min.js"></script>
+<script type="text/javascript" src="../../js/advance/routerUsage.js"></script>
+<style>
+  [v-cloak] { display: none !important; }
+  #child_container { color: #303133; }
+  .ru-wrap { max-width: 920px; padding: 4px 0 18px 0; font-size: 13px; }
+  .ru-title { font-size: 22px; font-weight: 600; margin-bottom: 3px; }
+  .ru-sub { color: #909399; margin-bottom: 18px; }
+  .ru-cards { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+  .ru-card { flex: 1 1 150px; background: #f2f6fc; border: 1px solid #e4ecf7; border-radius: 10px; padding: 14px 16px; }
+  .ru-card-k { color: #606266; font-size: 12px; margin-bottom: 4px; }
+  .ru-card-v { font-size: 25px; font-weight: 600; line-height: 1.25; color: #303133; }
+  .ru-card-s { color: #909399; font-size: 11px; margin-top: 4px; }
+  .ru-panel { border: 1px solid #e4e7ed; border-radius: 10px; padding: 14px 16px 8px 16px; background: #fff; }
+  .ru-panel-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .ru-panel-title { font-size: 14px; font-weight: 600; }
+  .ru-chip { color: #909399; font-size: 12px; }
+  .ru-chart { width: 100%; height: 310px; }
+  .ru-foot { color: #909399; font-size: 12px; line-height: 1.7; margin-top: 10px; }
+  .ru-foot b { color: #606266; font-weight: 600; }
+  .ru-state { padding: 35px 0; color: #909399; }
+  .ru-error { color: #c45656; }
+  .ru-link { color: #409eff; cursor: pointer; margin-left: 8px; }
+  .ru-refresh { border: 0; background: none; color: #409eff; cursor: pointer; font-size: 12px; padding: 0; }
+</style>
+<div id="child_container" v-cloak>
+  <div class="ru-wrap">
+    <div class="ru-title">Router Usage</div>
+    <div class="ru-sub">Internet data used by all devices connected to this router.</div>
+
+    <div v-if="loading" class="ru-state">Reading router counters…</div>
+    <div v-if="error" class="ru-state ru-error">
+      {{ error }}<span class="ru-link" @click="load">Retry</span>
+    </div>
+
+    <template v-if="ready">
+      <div class="ru-cards">
+        <div class="ru-card">
+          <div class="ru-card-k">Today</div>
+          <div class="ru-card-v">{{ metrics.today }}</div>
+          <div class="ru-card-s">router-wide · all devices</div>
+        </div>
+        <div class="ru-card">
+          <div class="ru-card-k">This week</div>
+          <div class="ru-card-v">{{ metrics.week }}</div>
+          <div class="ru-card-s">Monday to today</div>
+        </div>
+        <div class="ru-card">
+          <div class="ru-card-k">This month</div>
+          <div class="ru-card-v">{{ metrics.month }}</div>
+          <div class="ru-card-s">{{ monthName }} · billing total</div>
+        </div>
+        <div class="ru-card">
+          <div class="ru-card-k">This year</div>
+          <div class="ru-card-v">{{ metrics.year }}</div>
+          <div class="ru-card-s">router’s stored monthly totals</div>
+        </div>
+      </div>
+
+      <div class="ru-panel">
+        <div class="ru-panel-h">
+          <span class="ru-panel-title">Daily traffic · {{ monthName }}</span>
+          <span class="ru-chip">GB · router-wide</span>
+          <button class="ru-refresh" @click="load">Refresh</button>
+        </div>
+        <div id="ruUsageChart" class="ru-chart"></div>
+      </div>
+
+      <div class="ru-foot">
+        Last month: <b>{{ metrics.lastMonth }}</b> · Stored days: <b>{{ storedDays }}</b><br>
+        These counters come from the router itself and cover all connected devices — no computer
+        app needs to be running. Daily history is kept in the router’s own flow records
+        (previous month + this month); the yearly figure is the sum of its stored monthly totals.
+        <span v-if="dataUpdated">· Data file updated {{ dataUpdated }}.</span>
+      </div>
+    </template>
+  </div>
+</div>

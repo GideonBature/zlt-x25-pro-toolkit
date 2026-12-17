@@ -2,7 +2,7 @@
 
 This automates the manual steps in [`../README.md`](../README.md) and the
 config-level unlock fields from [`../UNLOCK_ANALYSIS.md`](../UNLOCK_ANALYSIS.md).
-It embeds the final UI files, so after downloading the script it needs no
+It embeds the final UI files (IMEI Tool **and** Router Usage), so after downloading the script it needs no
 network access on the router.
 
 ## Requirements
@@ -24,14 +24,14 @@ sh install.sh
 If the router cannot reach GitHub, download `install.sh` on your computer and
 copy that single file to `/tmp` by any method, then `sh /tmp/install.sh`.
 
-Expected: exit 0 and a final line `SUCCESS: IMEI Tool + persistence + unlock fields installed.`
+Expected: exit 0 and a final line starting `SUCCESS: IMEI Tool + Router Usage + persistence + unlock fields installed.`
 
 Then do the normal cleanup and reboot:
 
 1. On the host API: disable DMZ (`cmd 172`, `enabled:"0"`, `ip:""`) and logout (`cmd 101`).
 2. In the root shell: `mdlcfg -a TZ_DMZ_DEST_IP=` and `killall telnetd`.
 3. `reboot` (takes ~1 minute).
-4. Log in → **Device Settings → Advanced Settings → IMEI Tool**.
+4. Log in → **Device Settings → Advanced Settings → IMEI Tool** or **Router Usage**.
 
 See main README §7 (cleanup) and §8 (verification).
 
@@ -41,9 +41,11 @@ See main README §7 (cleanup) and §8 (verification).
 2. Saves backups under `/data/local/x25pro_toolkit_backup_<timestamp>/`
    (`mdlcfg -e`, rc.local, advancedConfig.js, copyright, existing `sysupgrade.tgz`,
    and the existing `/data/local/imei_ui` if present).
-3. Writes and MD5-verifies the IMEI Tool UI files:
+3. Writes and MD5-verifies the IMEI Tool **and Router Usage** UI files:
    `/tzwww/cgi-bin/imei_tool.cgi`, `/tzwww/html/advance/imeiTool.html`,
-   `/tzwww/js/advance/imeiTool.js`, `/tzwww/js/advance/advancedConfig.js`.
+   `/tzwww/js/advance/imeiTool.js`, `/tzwww/cgi-bin/router_usage.cgi`,
+   `/tzwww/html/advance/routerUsage.html`, `/tzwww/js/advance/routerUsage.js`,
+   `/tzwww/js/advance/advancedConfig.js`.
 4. Applies + saves the config-level unlock fields (same values as the reference unit):
    `SYS_LOCK_OPERATOR_SW=0`, `SYS_LOCK_OPERATOR_LIST=""`,
    `SYS_LOCK_OPERATOR_LIST_1=""`, `SYS_LOCK_PHONE_SW=0`,

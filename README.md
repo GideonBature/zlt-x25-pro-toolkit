@@ -1,4 +1,4 @@
-# ZLT X25 PRO — Persistent “IMEI Tool” tab in Advanced Settings
+# ZLT X25 PRO — Persistent IMEI Tool + Router Usage tabs in Advanced Settings
 
 > **Public release — sanitized (2026-12-17).** Device-specific IMEI values,
 > serial number, host LAN/IPv6 address are redacted (`<old-imei-redacted>`,
@@ -8,7 +8,7 @@
 > **Safe shareable artifacts:** the 3.5.15 System Upgrade image **and** the
 > one-command installer. Flash the image (optional if you are already on
 > 3.5.15), get the root shell (README §4), then run `installer/install.sh`.
-> It applies the config-level unlock fields + IMEI Tool + persistence on the
+> It applies the config-level unlock fields + IMEI Tool + Router Usage + persistence on the
 > recipient's **own** X25 PRO. Unique identity data (IMEI/serial/NV) is never
 > copied: it stays the recipient's own. See “What the safe image carries —
 > and what the installer adds” below.
@@ -108,6 +108,10 @@ After following this README:
 - The tab shows the current IMEI and lets you:
   - **Read IMEI** — reads the modem via AT command `AT+CGSN`
   - **Write IMEI** — writes a 15-digit IMEI via `AT+EGMR=1,7,"<IMEI>"`
+- **Device Settings → Advanced Settings** also contains a new **Router Usage** tab,
+  which reads the router's own statistical flow files and shows this month's
+  **Today / This week / This month / This year** totals and a daily chart —
+  without needing any Mac app to be running.
 - The change is **persistent across reboot**:
   - the modem AT value,
   - `/productinfo/imei` (the boot-time IMEI source),
@@ -861,6 +865,16 @@ curl -s http://192.168.1.1/js/advance/advancedConfig.js | grep -o 'IMEI Tool'
 # IMEI Tool
 ```
 
+Also verify the Router Usage files:
+
+```sh
+curl -s -o /dev/null -w '%{http_code}\n' http://192.168.1.1/html/advance/routerUsage.html
+# 200
+
+curl -s http://192.168.1.1/js/advance/advancedConfig.js | grep -o 'Router Usage'
+# Router Usage
+```
+
 From the API (no login needed for these two):
 
 ```json
@@ -879,6 +893,41 @@ After a reboot the same must still be true (we verified: config version
 
 ---
 
+## Router Usage tab (read-only, installed by the same installer)
+
+![Router Usage tab](ui/router_usage_preview.png)
+
+The installer adds a second tab, **Router Usage**, to Device Settings →
+Advanced Settings. It does not modify flow counters and needs no root at page
+view time.
+
+Files:
+
+- `/tzwww/cgi-bin/router_usage.cgi` — validates the web session (cmd 207) and
+  returns base64 of `/data/local/run/sys_dl_statistical_flow` and
+  `sys_ul_statistical_flow`, plus the router's date.
+- `/tzwww/html/advance/routerUsage.html` — the tab (cards + ECharts daily chart)
+- `/tzwww/js/advance/routerUsage.js` — decodes the flow arrays and computes
+  Today / This week / This month / This year.
+- `advancedConfig.js` gets one more entry:
+  `{title:"Router Usage",url:"html/advance/routerUsage.html"}`.
+
+The flow file is 1208 bytes: an 8-byte little-endian header (`year`, `month`)
+followed by 150 doubles in MB. On the verified 3.5.15 unit the values are
+1-based monthly totals at index `1..12` (index 11 = previous month, index 12 =
+current month), previous-month daily values at index `13..43` and current-month
+daily values at `44..74`. The page adds the dl + ul files for the total.
+The router keeps daily detail for the previous and current month only; the
+yearly figure is the sum of its stored monthly totals. Data does not depend on
+any Mac app — the router is counting 24/7.
+
+All of this is in the same persistence tree (`/data/local/imei_ui/root/tzwww`,
+`boot.sh`, rebuilt `/data/local/imei_ui/sysupgrade.tgz` and `/data/sysupgrade.tgz`).
+To update a router that already had the IMEI Tool installed, simply re-run the
+installer from a root shell, then do the normal cleanup/reboot.
+
+---
+
 ## 9. Rollback
 
 All from the root shell (you can re-obtain it with §4.3):
@@ -886,7 +935,10 @@ All from the root shell (you can re-obtain it with §4.3):
 ```sh
 # stop using our added UI
 rm -f /tzwww/html/advance/imeiTool.html /tzwww/js/advance/imeiTool.js
+rm -f /tzwww/cgi-bin/router_usage.cgi /tzwww/html/advance/routerUsage.html /tzwww/js/advance/routerUsage.js
+rm -rf /data/local/imei_ui/root/tzwww/cgi-bin/router_usage.cgi /data/local/imei_ui/root/tzwww/html/advance/routerUsage.html /data/local/imei_ui/root/tzwww/js/advance/routerUsage.js
 cp /rom/tzwww/js/advance/advancedConfig.js /tzwww/js/advance/advancedConfig.js
+cp /rom/tzwww/js/advance/advancedConfig.js /data/local/imei_ui/root/tzwww/js/advance/advancedConfig.js
 
 # restore the stock copyright and config-version text if changed
 cp /rom/tzwww/copyright /tzwww/copyright
@@ -985,7 +1037,10 @@ Useful files consumed by this procedure:
 - `ui/imei_tool.cgi` — CGI source (identical to the code in §5.2; md5 `e0b8f96b...`)
 - `ui/advance_imeiTool.html` — tab HTML (§5.3; md5 `25fa1a52...`)
 - `ui/advance_imeiTool.js` — tab JS (§5.4; md5 `4cf091d5...`)
-- `ui/live_advancedConfig.js` — patched advancedConfig.js (md5 `9eba1f4b...`)
+- `ui/live_advancedConfig.js` — patched advancedConfig.js (md5 `ccbb8ee8...`)
+- `ui/router_usage.cgi` — Router Usage CGI (md5 `220f941c...`)
+- `ui/advance_routerUsage.html` — Router Usage page HTML (md5 `f2083ba9...`)
+- `ui/advance_routerUsage.js` — Router Usage page JS (md5 `748e266e...`)
 - `REPORT.md` — discovery notes, screenshots/reference, earlier analysis.
 
 ## References — community prior art
