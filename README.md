@@ -27,6 +27,7 @@
 | `dump/` | manifests/hashes only — **raw `.bin` is private and absent** |
 | `scripts/` | dump/build helper scripts |
 | `unlock_config_evidence.txt` | captured lock-related config values |
+| [`REFERENCES.md`](REFERENCES.md) | community prior-art links (ZLT X28) |
 
 ### What the safe image carries — and what the installer adds
 
@@ -986,3 +987,18 @@ Useful files consumed by this procedure:
 - `ui/advance_imeiTool.js` — tab JS (§5.4; md5 `4cf091d5...`)
 - `ui/live_advancedConfig.js` — patched advancedConfig.js (md5 `9eba1f4b...`)
 - `REPORT.md` — discovery notes, screenshots/reference, earlier analysis.
+
+## References — community prior art
+
+These external community projects were consulted while researching ZLT/MediaTek
+routers. **All are ZLT X28 projects, not X25 PRO** — do not flash their
+firmware/images onto an X25 PRO. They informed the approach and comparison only.
+
+- [Mr-Tezar/ZLT-X28-Firmware-Update-File-1.5.13-simLock](https://github.com/Mr-Tezar/ZLT-X28-Firmware-Update-File-1.5.13-simLock) — ZLT-X28 firmware 1.5.13 + SIM-lock/unlock guide.
+- [Mr-Tezar/ZLT-Modem-Unlock-Tool](https://github.com/Mr-Tezar/ZLT-Modem-Unlock-Tool) — ZLT-X28 automatic unlock and management tool.
+- [Mr-Tezar/Modem-Flash-Tool-v6](https://github.com/Mr-Tezar/Modem-Flash-Tool-v6) — MediaTek modem flash tool.
+- [Mr-Tezar/Tozed-ZLT-Firmware-Dump](https://github.com/Mr-Tezar/Tozed-ZLT-Firmware-Dump) — Tozed ZLT firmware dumps (RG500L-EU AP/AC).
+- [safuapy/zlt-x28-unbrick](https://github.com/safuapy/zlt-x28-unbrick) — recovery toolkit for bricked/locked ZLT-X28 (MediaTek MT6890 NAND; mtkclient patches, DA loader, stock images).
+- [safuapy/zlt-x28-openwrt2305](https://github.com/safuapy/zlt-x28-openwrt2305) — OpenWrt 23.05 userspace on the ZLT X28 (vendor 4.19 kernel).
+
+See also [`REFERENCES.md`](REFERENCES.md).
