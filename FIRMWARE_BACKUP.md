@@ -3,8 +3,9 @@
 > **Public repo note:** the raw `dump/*.bin` (1 GB) and the full MTD archive
 > are **not public** (they contain this unit's IMEI, serial, MAC and NV).
 > `dump/` here contains only the manifests. The shareable file is
-> `firmware/x25pro_3.5.15_sysupgrade_unlocked.tar.gz`. Its contents do not
-> include the unlock config or the IMEI Tool UI.
+> `firmware/x25pro_3.5.15_sysupgrade_unlocked.tar.gz`. The image alone does
+> not include the unlock config or the IMEI Tool UI - the toolkit's
+> `installer/install.sh` adds those on a rooted X25 PRO.
 
 **Snapshot date:** 2026-12-17 (Africa/Lagos), after the IMEI-Tool work, IMEI <new-imei-redacted>.
 **Device:** ZLT X25 PRO, `real_fwversion` 3.5.15, board `TZ7.823.450A`, bootslot `a`.

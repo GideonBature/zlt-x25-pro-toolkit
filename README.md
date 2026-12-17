@@ -5,11 +5,13 @@
 > `<new-imei-redacted>`, `<host-lan-ip>`). The private 1 GB raw MTD dump is
 > **not** in this repository; only its manifests are in `dump/`.
 >
-> **The safe shareable artifact is `firmware/x25pro_3.5.15_sysupgrade_unlocked.tar.gz`.**
-> It is a **base 3.5.15 firmware image only**. Flashing it does **not** give you
-> my network-unlock state and does **not** add my IMEI Tool: these are
-> persistent config and `/data` + `/tzwww` overlay changes, not part of the
-> image. See “What the safe image does and does not carry” below.
+> **Safe shareable artifacts:** the 3.5.15 System Upgrade image **and** the
+> one-command installer. Flash the image (optional if you are already on
+> 3.5.15), get the root shell (README §4), then run `installer/install.sh`.
+> It applies the config-level unlock fields + IMEI Tool + persistence on the
+> recipient's **own** X25 PRO. Unique identity data (IMEI/serial/NV) is never
+> copied: it stays the recipient's own. See “What the safe image carries —
+> and what the installer adds” below.
 
 ## Repository map
 
@@ -26,21 +28,33 @@
 | `scripts/` | dump/build helper scripts |
 | `unlock_config_evidence.txt` | captured lock-related config values |
 
-### What the safe image does and does not carry
+### What the safe image carries — and what the installer adds
 
-- ✅ The ZLT X25 PRO **3.5.15 base images for slot A** (all system/modem/boot
-  images the firmware's own upgrade script expects, with an ENDC-matched
-  `vendor_info`).
-- ❌ **No unlock state.** The lock switches live in `/mnt/data/etc/tzcfg`
-  (user_config partition), which the System Upgrade does not touch. A locked
-  target stays locked. To reproduce the unlock, see `UNLOCK_ANALYSIS.md` (the
-  config-level method is an inference and untested from a locked state).
-- ❌ **No IMEI Tool tab.** My tab lives in the `/tzwww` overlay plus our
-  `/data/local/imei_ui` persistence files, not in the stock slot images.
-  Reinstall it with this guide.
-- ❌ **No IMEI / serial.** Those are `/productinfo` + NV data and are not
-  in this image; the recipient keeps their own.
+**Read this first:** `firmware/x25pro_3.5.15_sysupgrade_unlocked.tar.gz` is the
+3.5.15 base system image only. The **full toolkit path** is:
+flash this image (if needed) → get the root shell (README §4) → run
+[`installer/install.sh`](installer/install.sh). The installer reproduces the
+same modified state (unlock-related config, IMEI Tool tab, persistence,
+copyright) on the recipient's **own** X25 PRO, while keeping their own
+IMEI/serial/NV and calibration.
 
+The standalone image:
+
+- ✅ ZLT X25 PRO **3.5.15 base images for slot A** — system/modem/boot images
+  the firmware's own upgrade script expects, with an ENDC-matched `vendor_info`.
+- ❌ **No unlock config by itself.** The lock fields live in
+  `/mnt/data/etc/tzcfg` (user_config), which System Upgrade does not touch.
+  **The installer applies them** after root (config-level method from
+  `UNLOCK_ANALYSIS.md`; inference, untested from a locked state).
+- ❌ **No IMEI Tool tab by itself.** The tab lives in `/tzwww` + our `/data`
+  persistence files. **The installer installs and persists it.**
+- ❌ **No IMEI / serial / NV in the image — intentionally.** These are
+  `/productinfo` + per-unit NV data; the recipient keeps their own and the
+  installer never writes them.
+
+**So:** the toolkit (image + installer) restores the same behaviour and
+customisations as the reference unit, not a copy of its identity or every
+personal setting.
 
 ### One-command installer
 
